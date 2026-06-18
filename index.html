@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Révision vocabulaire anglais TSR</title>
+    <style>
+        :root {
+            --primary: #007bff;
+            --primary-hover: #0056b3;
+            --danger: #dc3545;
+            --danger-hover: #c82333;
+            --success: #28a745;
+            --bg-body: #f0f2f5;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 15px 0;
+            color: var(--primary);
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.danger {
+            background-color: var(--danger);
+        }
+
+        button.danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 30px auto;
+            background-color: var(--bg-card);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .feedback.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .qcu-option {
+            display: block;
+            margin: 10px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .qcu-option:hover {
+            background-color: #e2e6ea;
+        }
+
+        .qcu-option input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        ul.missed-list li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Révision vocabulaire anglais TSR</h1>
+    <nav>
+        <button onclick="showView('train-setup')">Mode entraînement</button>
+        <button onclick="startExam()">Mode examen</button>
+        <button onclick="showView('stats')">Statistiques</button>
+        <button class="danger" onclick="resetStats()">Réinitialiser les statistiques</button>
+    </nav>
+</header>
+
+<main>
+    <!-- Accueil -->
+    <div id="view-home" class="section active">
+        <h2>Bienvenue !</h2>
+        <p>Sélectionnez un mode dans le menu ci-dessus pour commencer vos révisions.</p>
+        <ul>
+            <li><strong>Mode entraînement</strong> : Révisez à votre rythme, l'algorithme ciblera en priorité vos erreurs.</li>
+            <li><strong>Mode examen</strong> : Un test de 50 questions au format QCU (1 seule bonne réponse) avec une note à la fin.</li>
+        </ul>
+    </div>
+
+    <!-- Setup Entraînement -->
+    <div id="view-train-setup" class="section">
+        <h2>Configuration de l'entraînement</h2>
+        <label for="train-count">Nombre de questions souhaité :</label>
+        <input type="number" id="train-count" value="10" min="1" max="100">
+        <button onclick="startTraining()">Commencer l'entraînement</button>
+    </div>
+
+    <!-- En cours d'Entraînement -->
+    <div id="view-train-run" class="section">
+        <div class="flex-between">
+            <h2>Mode Entraînement</h2>
+            <span id="train-progress" style="font-weight: bold; color: var(--primary);"></span>
+        </div>
+        <h3 id="train-word" style="font-size: 1.5em; margin-top: 20px;"></h3>
+        <input type="text" id="train-input" placeholder="Tapez la traduction en anglais..." onkeypress="handleTrainKey(event)" autocomplete="off">
+        <button id="train-validate-btn" onclick="validateTrain()">Valider</button>
+        <div id="train-feedback" class="feedback hidden"></div>
+        <button id="train-next-btn" class="hidden" onclick="nextTrain()">Question suivante</button>
+    </div>
+
+    <!-- Résultat Entraînement -->
+    <div id="view-train-result" class="section">
+        <h2>Fin de la session d'entraînement</h2>
+        <p id="train-result-summary" style="font-size: 1.2em; font-weight: bold;"></p>
+        
+        <h3>Les 3 mots à réviser en priorité (global) :</h3>
+        <ul id="train-worst-words" class="missed-list"></ul>
+        
+        <button onclick="showView('home')" style="margin-top: 20px;">Retour à l'accueil</button>
+    </div>
+
+    <!-- En cours d'Examen -->
+    <div id="view-exam-run" class="section">
+        <div class="flex-between">
+            <h2>Mode Examen</h2>
+            <span id="exam-progress" style="font-weight: bold; color: var(--primary);"></span>
+        </div>
+        <h3 id="exam-word" style="font-size: 1.5em; margin-top: 20px;"></h3>
+        <div id="exam-options"></div>
+        <br>
+        <button id="exam-validate-btn" onclick="validateExam()">Valider la réponse</button>
+        <div id="exam-feedback" class="feedback hidden"></div>
+        <button id="exam-next-btn" class="hidden" onclick="nextExam()">Question suivante</button>
+    </div>
+
+    <!-- Résultat Examen -->
+    <div id="view-exam-result" class="section">
+        <h2>Résultat de l'examen</h2>
+        <h3 id="exam-result-score" style="color: var(--primary);"></h3>
+        <h3 id="exam-result-grade"></h3>
+        
+        <h3>Questions ratées durant cet examen :</h3>
+        <ul id="exam-missed-list" class="missed-list"></ul>
+        
+        <button onclick="showView('home')" style="margin-top: 20px;">Retour à l'accueil</button>
+    </div>
+
+    <!-- Statistiques -->
+    <div id="view-stats" class="section">
+        <div class="flex-between">
+            <h2>Statistiques globales</h2>
+            <button onclick="toggleStatsSort()">Trier : <span id="stats-sort-label">Alphabétique</span></button>
+        </div>
+        <table id="stats-table">
+            <thead>
+                <tr>
+                    <th>Mot français</th>
+                    <th>Demandé</th>
+                    <th>Bonnes réponses</th>
+                    <th>Taux de réussite</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+    // --- Configuration globale ---
+    const SHOW_CORRECTION_IMMEDIATELY = false; // Mettre à true pour voir la correction pendant l'examen
+
+    // --- Données brutes ---
+    const rawVocab = [
+        "Réseau => Network",
+        "Système informatique => Computer system",
+        "Exploitation des réseaux => Network operation",
+        "Réseaux et télécoms => Networks and telecoms",
+        "Infrastructure de systèmes => System infrastructure",
+        "Parc informatique => IT stock",
+        "Service d’assistance => Help desk",
+        "Application client-serveur => Client-server application",
+        "Installer / Désinstaller => To install / To uninstall",
+        "Redémarrer => To reboot",
+        "Surveillance => Monitoring / Supervision",
+        "Panneau de configuration => Control panel",
+        "Paramètres => Settings",
+        "Logiciel => Software",
+        "Matériel informatique => Hardware",
+        "Imprimante => Printer",
+        "Utilisateur => User",
+        "Serveur => Server / Host",
+        "Sauvegarde => Backup",
+        "Base de données => Database",
+        "Flux de données => Data flow",
+        "Stockage de données => Data storage",
+        "Sécurité des données => Data safety",
+        "Saisie des données => Data recording",
+        "Restauration des données => Data recovery / restoration",
+        "Nettoyage des données => Data cleansing",
+        "Exploration de données => Data mining",
+        "Centre de données => Data center",
+        "Virtualisation des serveurs => Server virtualization",
+        "Machine virtuelle => Virtual machine",
+        "Apprentissage automatique => Machine learning",
+        "Equipement téléphonique => Phone equipment",
+        "Gestion des accès => Access management",
+        "Bande passante => Bandwidth",
+        "Système de messagerie collaborative => Collaborative messaging system",
+        "Invite de commande => Command prompt",
+        "Poste de travail => Workstation",
+        "Carte mémoire => Memory card",
+        "Carte mère => Motherboard",
+        "Carte son => Sound card",
+        "Processeur central => Central processing unit",
+        "Processeur graphique => Graphics processing unit",
+        "Microprocesseur => Microprocessor / Microchip",
+        "Système d’exploitation => Operating system",
+        "Routeur => Router",
+        "Gestionnaire de périphérique => Device manager",
+        "Mémoire vive => Random access memory (RAM)",
+        "Répertoire racine => Root directory",
+        "Exécuter un programme => To run a program",
+        "Pile de protocoles => Protocole stack"
+    ];
+
+    // Transformation en tableau d'objets
+    const vocab = rawVocab.map(line => {
+        const parts = line.split("=>");
+        const fr = parts[0].trim();
+        const enDisplay = parts[1].trim();
+        const enArray = enDisplay.split("/").map(s => s.trim());
+        return { fr, en: enArray, enDisplay };
+    });
+
+    // --- Gestion des statistiques (localStorage) ---
+    let stats = JSON.parse(localStorage.getItem('tsr_vocab_stats')) || {};
+
+    // Initialisation si nouveau ou mots manquants
+    vocab.forEach(v => {
+        if (!stats[v.fr]) {
+            stats[v.fr] = { asked: 0, correct: 0 };
+        }
+    });
+
+    function saveStats() {
+        localStorage.setItem('tsr_vocab_stats', JSON.stringify(stats));
+    }
+
+    function resetStats() {
+        if (confirm("Voulez-vous vraiment réinitialiser toutes vos statistiques à zéro ?")) {
+            for (let key in stats) {
+                stats[key].asked = 0;
+                stats[key].correct = 0;
+            }
+            saveStats();
+            if (document.getElementById('view-stats').classList.contains('active')) {
+                renderStats();
+            }
+            alert("Statistiques réinitialisées.");
+        }
+    }
+
+    // --- Navigation ---
+    function showView(viewId) {
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.getElementById('view-' + viewId).classList.add('active');
+        if (viewId === 'stats') {
+            renderStats();
+        }
+    }
+
+    // --- Variables d'état de session ---
+    let sessionQuestions = [];
+    let currentQuestionIndex = 0;
+    let sessionScore = 0;
+    let examMissed = [];
+    let statsSortByRate = false;
+
+    // ==========================================
+    //            MODE ENTRAÎNEMENT
+    // ==========================================
+
+    function getTrainingQuestion() {
+        // Séparation en 2 pools basés sur le taux d'erreur
+        let errorPool = vocab.filter(v => stats[v.fr].asked > stats[v.fr].correct);
+        let goodPool = vocab.filter(v => stats[v.fr].asked === stats[v.fr].correct || stats[v.fr].asked === 0);
+
+        // 70% de chance de taper dans le errorPool s'il n'est pas vide
+        if (Math.random() < 0.7 && errorPool.length > 0) {
+            let totalWeight = 0;
+            let weights = errorPool.map(v => {
+                let s = stats[v.fr];
+                let errorRate = 1 - (s.correct / s.asked);
+                totalWeight += errorRate;
+                return errorRate;
+            });
+
+            let randomVal = Math.random() * totalWeight;
+            for (let i = 0; i < errorPool.length; i++) {
+                randomVal -= weights[i];
+                if (randomVal <= 0) return errorPool[i];
+            }
+            return errorPool[errorPool.length - 1]; // Fallback
+        } else {
+            // 30% de chance ou errorPool vide : tirage aléatoire classique parmi le reste (ou tous)
+            let pool = goodPool.length > 0 ? goodPool : vocab;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+    }
+
+    function startTraining() {
+        let nb = parseInt(document.getElementById('train-count').value, 10);
+        if (isNaN(nb) || nb < 1) {
+            alert("Veuillez entrer un nombre valide de questions.");
+            return;
+        }
+
+        sessionQuestions = [];
+        for (let i = 0; i < nb; i++) {
+            sessionQuestions.push(getTrainingQuestion());
+        }
+
+        currentQuestionIndex = 0;
+        sessionScore = 0;
+        showView('train-run');
+        renderTrainQuestion();
+    }
+
+    function renderTrainQuestion() {
+        let v = sessionQuestions[currentQuestionIndex];
+        document.getElementById('train-progress').textContent = `${currentQuestionIndex + 1} / ${sessionQuestions.length}`;
+        document.getElementById('train-word').textContent = v.fr;
+        
+        let input = document.getElementById('train-input');
+        input.value = '';
+        input.disabled = false;
+        input.focus();
+
+        document.getElementById('train-feedback').classList.add('hidden');
+        document.getElementById('train-next-btn').classList.add('hidden');
+        document.getElementById('train-validate-btn').classList.remove('hidden');
+    }
+
+    function handleTrainKey(e) {
+        if (e.key === 'Enter') {
+            if (!document.getElementById('train-validate-btn').classList.contains('hidden')) {
+                validateTrain();
+            } else if (!document.getElementById('train-next-btn').classList.contains('hidden')) {
+                nextTrain();
+            }
+        }
+    }
+
+    function validateTrain() {
+        let input = document.getElementById('train-input').value.trim();
+        if (!input) return;
+
+        let v = sessionQuestions[currentQuestionIndex];
+        
+        // Vérification de la réponse : on accepte n'importe quelle traduction séparée par "/" ou la chaine complète
+        let isCorrect = v.en.some(t => t.toLowerCase() === input.toLowerCase()) || 
+                        v.enDisplay.toLowerCase() === input.toLowerCase();
+
+        // Maj Stats
+        stats[v.fr].asked++;
+        if (isCorrect) {
+            stats[v.fr].correct++;
+            sessionScore++;
+        }
+        saveStats();
+
+        // UI Feedback
+        let fb = document.getElementById('train-feedback');
+        if (isCorrect) {
+            fb.textContent = "Bonne réponse !";
+            fb.className = "feedback success";
+        } else {
+            fb.textContent = `Mauvaise réponse. La/les bonne(s) traduction(s) : ${v.enDisplay}`;
+            fb.className = "feedback error";
+        }
+
+        document.getElementById('train-input').disabled = true;
+        document.getElementById('train-validate-btn').classList.add('hidden');
+        fb.classList.remove('hidden');
+        document.getElementById('train-next-btn').classList.remove('hidden');
+        document.getElementById('train-next-btn').focus();
+    }
+
+    function nextTrain() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < sessionQuestions.length) {
+            renderTrainQuestion();
+        } else {
+            endTraining();
+        }
+    }
+
+    function endTraining() {
+        showView('train-result');
+        let perc = Math.round((sessionScore / sessionQuestions.length) * 100);
+        document.getElementById('train-result-summary').textContent = 
+            `Vous avez obtenu ${sessionScore} bonne(s) réponse(s) sur ${sessionQuestions.length} (${perc}%).`;
+
+        // Top 3 des mots les plus ratés globalement (parmi ceux déjà demandés)
+        let worstWords = [...vocab]
+            .filter(v => stats[v.fr].asked > 0)
+            .sort((a, b) => {
+                let rateA = stats[a.fr].correct / stats[a.fr].asked;
+                let rateB = stats[b.fr].correct / stats[b.fr].asked;
+                return rateA - rateB; // Ascendant (le plus petit taux de réussite en premier)
+            })
+            .slice(0, 3);
+
+        let ul = document.getElementById('train-worst-words');
+        ul.innerHTML = '';
+        if (worstWords.length === 0) {
+            ul.innerHTML = '<li>Aucune donnée suffisante pour le moment.</li>';
+        } else {
+            worstWords.forEach(v => {
+                let errorRate = Math.round((1 - (stats[v.fr].correct / stats[v.fr].asked)) * 100);
+                let li = document.createElement('li');
+                li.innerHTML = `<strong>${v.fr}</strong> : ${errorRate}% d'erreur<br><span style="color:var(--success)">Correction : ${v.enDisplay}</span>`;
+                ul.appendChild(li);
+            });
+        }
+    }
+
+
+    // ==========================================
+    //               MODE EXAMEN
+    // ==========================================
+
+    function startExam() {
+        // Mélange des 50 mots
+        sessionQuestions = [...vocab].sort(() => Math.random() - 0.5);
+        currentQuestionIndex = 0;
+        sessionScore = 0;
+        examMissed = [];
+        showView('exam-run');
+        renderExamQuestion();
+    }
+
+    function getExamOptions(correctVocab) {
+        let options = [correctVocab.enDisplay];
+        // Prendre les autres mots pour les mauvaises réponses
+        let others = vocab.filter(v => v.fr !== correctVocab.fr).sort(() => Math.random() - 0.5);
+        for(let i = 0; i < 3; i++) {
+            options.push(others[i].enDisplay);
+        }
+        // Mélanger les 4 options
+        return options.sort(() => Math.random() - 0.5);
+    }
+
+    function renderExamQuestion() {
+        let v = sessionQuestions[currentQuestionIndex];
+        document.getElementById('exam-progress').textContent = `${currentQuestionIndex + 1} / 50`;
+        document.getElementById('exam-word').textContent = v.fr;
+        
+        let options = getExamOptions(v);
+        let optsDiv = document.getElementById('exam-options');
+        optsDiv.innerHTML = '';
+        
+        options.forEach((opt, idx) => {
+            let label = document.createElement('label');
+            label.className = 'qcu-option';
+            // Sécuriser les guillemets éventuels
+            let safeOpt = opt.replace(/"/g, '&quot;');
+            label.innerHTML = `<input type="radio" name="exam-option" value="${safeOpt}"> <span>${opt}</span>`;
+            optsDiv.appendChild(label);
+        });
+        
+        document.getElementById('exam-feedback').classList.add('hidden');
+        document.getElementById('exam-next-btn').classList.add('hidden');
+        document.getElementById('exam-validate-btn').classList.remove('hidden');
+    }
+
+    function validateExam() {
+        let selected = document.querySelector('input[name="exam-option"]:checked');
+        if (!selected) {
+            alert("Veuillez sélectionner une réponse.");
+            return;
+        }
+
+        let ans = selected.value;
+        let v = sessionQuestions[currentQuestionIndex];
+        let isCorrect = (ans === v.enDisplay);
+
+        // Maj Stats
+        stats[v.fr].asked++;
+        if (isCorrect) {
+            stats[v.fr].correct++;
+            sessionScore++;
+        } else {
+            examMissed.push({
+                fr: v.fr,
+                chosen: ans,
+                correct: v.enDisplay
+            });
+        }
+        saveStats();
+
+        // Geler les inputs
+        document.querySelectorAll('input[name="exam-option"]').forEach(el => el.disabled = true);
+        document.getElementById('exam-validate-btn').classList.add('hidden');
+
+        if (SHOW_CORRECTION_IMMEDIATELY) {
+            let fb = document.getElementById('exam-feedback');
+            if (isCorrect) {
+                fb.textContent = "Bonne réponse !";
+                fb.className = "feedback success";
+            } else {
+                fb.textContent = `Mauvaise réponse. Il fallait choisir : ${v.enDisplay}`;
+                fb.className = "feedback error";
+            }
+            fb.classList.remove('hidden');
+            document.getElementById('exam-next-btn').classList.remove('hidden');
+            document.getElementById('exam-next-btn').focus();
+        } else {
+            nextExam();
+        }
+    }
+
+    function nextExam() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < sessionQuestions.length) {
+            renderExamQuestion();
+        } else {
+            endExam();
+        }
+    }
+
+    function endExam() {
+        showView('exam-result');
+        let perc = Math.round((sessionScore / 50) * 100);
+        document.getElementById('exam-result-score').textContent = `Score final : ${sessionScore} / 50 (${perc}%)`;
+        
+        // Calcul de la note (A, B, C, D)
+        let grade = 'D';
+        let gradeColor = 'var(--danger)';
+        if (sessionScore >= 40) { grade = 'A'; gradeColor = 'var(--success)'; }
+        else if (sessionScore >= 30) { grade = 'B'; gradeColor = '#856404'; }
+        else if (sessionScore >= 20) { grade = 'C'; gradeColor = '#856404'; }
+
+        document.getElementById('exam-result-grade').innerHTML = `Note attribuée : <strong style="color:${gradeColor}; font-size:1.5em;">${grade}</strong>`;
+
+        let ul = document.getElementById('exam-missed-list');
+        ul.innerHTML = '';
+        if (examMissed.length === 0) {
+            ul.innerHTML = '<li style="color:var(--success); font-weight:bold;">Aucune erreur ! Un sans-faute !</li>';
+        } else {
+            examMissed.forEach(m => {
+                let li = document.createElement('li');
+                li.innerHTML = `<strong>${m.fr}</strong><br>
+                                <span style="color:var(--danger)">Votre réponse : ${m.chosen}</span><br>
+                                <span style="color:var(--success)">Bonne réponse : ${m.correct}</span>`;
+                ul.appendChild(li);
+            });
+        }
+    }
+
+
+    // ==========================================
+    //               STATISTIQUES
+    // ==========================================
+
+    function toggleStatsSort() {
+        statsSortByRate = !statsSortByRate;
+        document.getElementById('stats-sort-label').textContent = statsSortByRate ? "Taux de réussite" : "Alphabétique";
+        renderStats();
+    }
+
+    function renderStats() {
+        let tbody = document.querySelector('#stats-table tbody');
+        tbody.innerHTML = '';
+        
+        let rows = [...vocab];
+        
+        if (statsSortByRate) {
+            // Tri par taux de réussite croissant
+            rows.sort((a, b) => {
+                let rateA = stats[a.fr].asked ? (stats[a.fr].correct / stats[a.fr].asked) : 0;
+                let rateB = stats[b.fr].asked ? (stats[b.fr].correct / stats[b.fr].asked) : 0;
+                // Si taux égal, on trie alphabétiquement en fallback
+                if (rateA === rateB) return a.fr.localeCompare(b.fr);
+                return rateA - rateB;
+            });
+        } else {
+            // Tri alphabétique par défaut
+            rows.sort((a, b) => a.fr.localeCompare(b.fr));
+        }
+
+        rows.forEach(v => {
+            let s = stats[v.fr];
+            let rate = s.asked ? Math.round((s.correct / s.asked) * 100) : 0;
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${v.fr}</strong><br><small style="color:#666;">${v.enDisplay}</small></td>
+                <td>${s.asked}</td>
+                <td>${s.correct}</td>
+                <td>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="flex-grow:1; background:#e9ecef; border-radius:3px; height:10px; overflow:hidden;">
+                            <div style="background:${rate >= 50 ? 'var(--success)' : 'var(--danger)'}; height:100%; width:${rate}%;"></div>
+                        </div>
+                        <span style="min-width:40px; text-align:right;">${rate}%</span>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+</script>
+</body>
+</html>
